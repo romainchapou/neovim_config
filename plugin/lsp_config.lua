@@ -40,7 +40,9 @@ local function go_to_next_diagnostic()
   end
 end
 
-nmap("<leader>R", ":LspRestart<cr>")
+nmap("<leader>R", function()
+  vim.diagnostic.enable(not vim.diagnostic.is_enabled())
+end)
 
 vim.diagnostic.config({
     update_in_insert = false,
@@ -56,46 +58,48 @@ vim.diagnostic.config({
     },
 })
 
--- require'toggle_lsp_diagnostics'.init({ update_in_insert = false, virtual_text = false })
-
 -- Only map the following keys after the language server attaches to the current buffer
 vim.api.nvim_create_autocmd('LspAttach', {
-    group = vim.api.nvim_create_augroup('on-lsp-attach', { clear = true }),
-    callback = function(event)
+  group = vim.api.nvim_create_augroup('on-lsp-attach', { clear = true }),
+  callback = function(event)
     local client = vim.lsp.get_client_by_id(event.data.client_id)
 
-      -- Enable completion triggered by <c-x><c-o>
+    -- Enable completion triggered by <c-x><c-o>
+    -- Note: this is probably already done by default
     vim.api.nvim_set_option_value('omnifunc', 'v:lua.vim.lsp.omnifunc', { buf = event.buf })
 
-      -- Mappings.
-      -- See `:help vim.lsp.*` for documentation on any of the below functions
-      local bufopts = { noremap=true, silent=true, buffer=event.buf }
-      nmap('gd', vim.lsp.buf.definition, bufopts)
-      nmap('gk', vim.lsp.buf.hover, bufopts)
-      nmap('gD', vim.lsp.buf.type_definition, bufopts)
-      nmap('gR', vim.lsp.buf.rename, bufopts)
-      nmap('ga', vim.lsp.buf.code_action, bufopts)
-      nmap('gr', vim.lsp.buf.references, bufopts)
+    -- prevent tagfunc override to be able to still use regular tags
+    vim.api.nvim_set_option_value('tagfunc', '', { buf = event.buf })
 
-      -- See `:help vim.diagnostic.*` for documentation on any of the below functions
-      nmap('<leader>zd', vim.diagnostic.open_float, bufopts)
-      nmap('<m-h>', go_to_prev_diagnostic, bufopts)
-      nmap('<m-l>', go_to_next_diagnostic, bufopts)
-      nmap('<leader>zl', vim.diagnostic.setloclist, bufopts)
+    -- Mappings.
+    -- See `:help vim.lsp.*` for documentation on any of the below functions
+    local bufopts = { noremap=true, silent=true, buffer=event.buf }
+    nmap('gd', vim.lsp.buf.definition, bufopts)
+    nmap('gk', vim.lsp.buf.hover, bufopts)
+    nmap('gD', vim.lsp.buf.type_definition, bufopts)
+    nmap('gR', vim.lsp.buf.rename, bufopts)
+    nmap('ga', vim.lsp.buf.code_action, bufopts)
+    nmap('gr', vim.lsp.buf.references, bufopts)
 
-      nmap('_', ":FzfLua lsp_document_symbols<cr>", bufopts)
-      nmap('-', ":FzfLua lsp_workspace_symbols<cr>", bufopts)
+    -- See `:help vim.diagnostic.*` for documentation on any of the below functions
+    nmap('<leader>zd', vim.diagnostic.open_float, bufopts)
+    nmap('<m-h>', go_to_prev_diagnostic, bufopts)
+    nmap('<m-l>', go_to_next_diagnostic, bufopts)
+    nmap('<leader>zl', vim.diagnostic.setloclist, bufopts)
 
-      if client ~= nil then
-        client.server_capabilities.semanticTokensProvider = nil
+    nmap('_', ":FzfLua lsp_document_symbols<cr>", bufopts)
+    nmap('-', ":FzfLua lsp_workspace_symbols<cr>", bufopts)
 
-        if client.name == "clangd" then
-          nmap('gh', function()
-            clangd_switch_source_header(event.buf, client)
-          end, bufopts)
-        end
+    if client ~= nil then
+      client.server_capabilities.semanticTokensProvider = nil
+
+      if client.name == "clangd" then
+        nmap('gh', function()
+          clangd_switch_source_header(event.buf, client)
+        end, bufopts)
       end
-    end,
+    end
+  end,
 })
 
 vim.lsp.config.pylsp = {
