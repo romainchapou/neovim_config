@@ -42,7 +42,20 @@ return {
   -- { "Yohannfra/Vim-Goto-Header", ft = {"cpp", "c"} },
   {
     "jakemason/ouroboros.nvim",
-    dependencies = "nvim-lua/plenary.nvim"
+    dependencies = "nvim-lua/plenary.nvim",
+    -- keys = "gh",
+    opts = {
+      extension_preferences_table = {
+        -- Higher numbers are a heavier weight and thus preferred.
+        -- In the following, .c would prefer to open .h before .hpp
+        c = {h = 2, hpp = 1},
+        h = {c = 3, cpp = 2, cu = 1},
+        cpp = {hpp = 2, h = 1},
+        hpp = {cpp = 1, c = 2},
+        cu = {h = 2, hpp = 1},
+      },
+      switch_to_open_pane_if_possible = false,
+    }
   },
   {
     "tpope/vim-surround",
@@ -53,11 +66,11 @@ return {
     dependencies = "kana/vim-textobj-user",
     keys = { { "i,", mode = {"o", "x"} }, { "a,", mode = {"o", "x"} } },
   },
-  {
-    "numToStr/Comment.nvim",
-    opts = {},
-    event = "VeryLazy",
-  },
+  -- {
+  --   "numToStr/Comment.nvim",
+  --   opts = {},
+  --   event = "VeryLazy",
+  -- },
   { "bronson/vim-visual-star-search", keys = {{"*", mode = "x"}}},
   {
     'BranimirE/fix-auto-scroll.nvim',
@@ -69,6 +82,9 @@ return {
 
   "tmsvg/pear-tree",
   { "junegunn/goyo.vim", cmd = "Goyo" },
+  { "romainchapou/whitespace.nvim", opts = {
+    ignored_filetypes = { 'help', 'fugitive', 'git' },
+  } },
   {
     "karb94/neoscroll.nvim", opts = {
       easing_function = "sine",

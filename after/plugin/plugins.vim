@@ -12,7 +12,8 @@ let g:qf_nowrap = 0
 nnoremap <F10> :TagbarToggle<cr>
 
 " --- Goyo --- "
-" noremap <Leader>F :Goyo<CR>
+let g:goyo_width = 120
+noremap <Leader>f :Goyo<CR>
 " autocmd! User GoyoLeave SignifyEnableAll
 
 " : map (what was , before)
